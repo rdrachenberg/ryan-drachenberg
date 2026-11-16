@@ -1,0 +1,43 @@
+---
+title: "Rust 1.100 Stabilizes the Never Type and Adds Dependency Cooldowns"
+description: "Rust 1.100 stabilizes the never type and the Allocator API, and Cargo gains a minimum publish age for dependencies."
+date: "2026-11-16"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Gears_-_Thomas_Claveirole.jpg/1280px-Gears_-_Thomas_Claveirole.jpg"
+imageAlt: "Interlocking metal gears close up"
+imageCredit: "Thomas Claveirole / CC BY-SA 2.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Gears_-_Thomas_Claveirole.jpg"
+imageQuery: "gears"
+---
+
+Rust 1.100.0 shipped on November 12, and it is a release with a few changes that deserve attention before you bump your toolchain. Some are long-awaited language features, and one is a supply chain control you can switch on today.
+
+## The never type is stable
+
+According to the Rust blog, the never type, written as an exclamation mark, is now stable and can be named anywhere, such as in Result with an error type of never. Previously it could be used in some places but not named in most positions. Infallible is now an alias for the never type, so APIs that use Infallible keep working.
+
+There is a compatibility catch. In editions 2015, 2018 and 2021, the type fallback moves from the unit type to the never type, matching edition 2024. The release notes say code that ignores a result of a function returning a generic parameter may be affected, and the compiler may flag more code as unreachable. Future-compatibility warnings went out beforehand and fixes were released for affected public crates, so if a dependency breaks, updating it may resolve the problem.
+
+## Allocators and a drop guard
+
+The Allocator trait, along with Global and System, is now stable, and custom allocators work with Vec and Box. The post describes this as the foundation of the Allocators 1.0 project goal, with more API surface expected later. Also stabilized:
+
+- **DropGuard** in core::mem wraps a value and runs a closure when dropped. A dismiss function returns the value without running the closure. The post's example rolls back a Vec when parsing fails.
+- **conjure_zst** is an unsafe function that creates a value of a zero-sized type, replacing workarounds such as transmuting the unit type.
+- Smaller additions include trim_prefix and trim_suffix for strings and slices, bool toggle, and Vec from_fn.
+
+## Cargo: cooldowns and unused dependency warnings
+
+Cargo now has a stable minimum publish age. You set global-min-publish-age under the registry table in the Cargo config file, for example to three days, and Cargo skips versions published more recently while reporting what it held back. The release notes list limits: versions without a pubtime field in the registry index are never held back, cargo install ignores the setting, and, in the post's words, cooldowns are not a complete defense against supply chain attacks.
+
+Cargo also reports unused dependencies by default as a warning. It only does so when every build target that could use the dependency is built, and it does not check dev-dependencies. Separately, the build directory layout changed, so build scripts or tests that relied on workarounds may break.
+
+## What to do this week
+
+- Upgrade in CI first and watch for new unreachable-code warnings, especially in older editions.
+- Consider a short cooldown such as a few days for routine dependency updates, and keep an override path for urgent security fixes.
+- If your tooling reaches into the target directory, test it against the new layout.
+- Treat the Allocator API as a foundation: read the docs before building on it, since the post says more surface is still to come.
+
+## Sources
+
+- [Rust Blog: Announcing Rust 1.100.0](https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/)
