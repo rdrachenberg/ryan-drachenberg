@@ -1,0 +1,56 @@
+---
+title: "Kubernetes Schedules the End of the kube-proxy IPVS Backend"
+description: "SIG Network plans to remove kube-proxy's ipvs mode in Kubernetes 1.40, so clusters still using it should plan a move to nftables or iptables."
+date: "2026-11-23"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/UPS_Power_Management_Module%2C_iDataPlex_racks_with_network_cabling_in_NERSC_data_center_%282%29.jpg/1280px-UPS_Power_Management_Module%2C_iDataPlex_racks_with_network_cabling_in_NERSC_data_center_%282%29.jpg"
+imageAlt: "Server racks with network cabling in a data center"
+imageCredit: "D Coetzee / CC0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:UPS_Power_Management_Module,_iDataPlex_racks_with_network_cabling_in_NERSC_data_center_(2).jpg"
+imageQuery: "data center network cables"
+---
+
+If your cluster runs kube-proxy in ipvs mode, there is now a removal date to plan around. In a November 16 post on the Kubernetes blog, Dan Winship of Red Hat wrote that SIG Network plans to remove the ipvs backend in Kubernetes 1.40. It has been deprecated since 1.35 and still works today, with a deprecation warning.
+
+## Why ipvs existed
+
+According to the post, ipvs was an experiment in building a service proxy faster than the iptables backend. It targeted two scaling problems in iptables mode:
+
+- **Data plane latency.** iptables wrote a separate rule for each service IP, so each new connection was matched against a list that grew with the number of services. The kernel IPVS subsystem uses hash tables instead.
+- **Control plane latency.** kube-proxy rewrote the whole iptables ruleset on every service or endpoint change. The post says that in very large clusters this could consume 100 percent of one CPU just to process updates.
+
+The post says ipvs did succeed on performance.
+
+## Why it is going away
+
+The post gives several reasons the backend never became a full replacement:
+
+- The kernel IPVS API turned out to be a bad match for the Kubernetes Services API, and the backend never implemented every edge case of Service behavior.
+- The original authors moved on, and it took a while to find new maintainers.
+- IPVS has no batch update operation. It can be faster for a few small changes but potentially slower for many changes at once.
+- Because IPVS is limited, kube-proxy falls back to iptables for features beyond basic load balancing, so it inherits some of iptables' scaling problems.
+- Red Hat plans to remove the iptables API from RHEL entirely. The post says that means the ipvs backend will also stop being available to Kubernetes users on RHEL.
+
+## What about IPVS schedulers?
+
+Some teams chose ipvs for its choice of traffic schedulers. The post explains why that benefit is smaller than it looks. kube-proxy runs on every node, and those processes do not share scheduler state, so each node chooses endpoints without knowing what other nodes are doing. The post notes that even the Maglev hashing scheduler only pays off in a specific two-layer load balancer design that kube-proxy does not fit.
+
+## Where to migrate
+
+The post recommends nftables if you run Kubernetes 1.36 or later and your nodes use Linux kernel 5.13 or later. The nftables backend arrived in 1.29 and became generally available in 1.33. The post says some performance and scaling fixes were not backported before 1.36, which is why that version is the recommended floor. It describes nftables as feature-complete and, in the project's benchmark, very slightly faster than ipvs for connection establishment, while stressing that the differences are tiny.
+
+For kubeadm clusters, the post describes the switch as changing the mode from ipvs to nftables in the kube-proxy ConfigMap and restarting the kube-proxy pods. If you set ipvs-specific options, you will need to replace those too.
+
+iptables is the fallback if you cannot use nftables. The post says the 2026 iptables backend is much better than the 2017 one, thanks to optimizations such as only updating rules for changed services and endpoints. It still rates it as not as good as ipvs. It recommends rebooting each node after changing the configuration rather than only restarting kube-proxy.
+
+## What builders should do
+
+- Find out which proxy mode each cluster uses before an upgrade forces the question.
+- Check for any dependence on IPVS schedulers or ipvs-specific flags.
+- Try nftables in a staging cluster on a supported kernel and compare service behavior.
+- If you are on RHEL, treat the iptables removal plan as another reason to move early.
+
+The project's full timeline lives in KEP-5495, which the post points to. With removal planned for 1.40, there is time to migrate calmly, but no reason to wait.
+
+## Sources
+
+- [Scheduling the removal of the kube-proxy IPVS backend, Kubernetes Blog](https://kubernetes.io/blog/2026/11/16/ipvs-removal/)
