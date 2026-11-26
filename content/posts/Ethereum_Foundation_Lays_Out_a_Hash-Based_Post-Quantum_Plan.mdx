@@ -1,0 +1,60 @@
+---
+title: "Ethereum Foundation Lays Out a Hash-Based Post-Quantum Plan"
+description: "Two Ethereum Foundation posts recommend hash-based signatures and Keccak-256 as the base for a post-quantum upgrade targeted for 2028 to 2029."
+date: "2026-11-26"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Yellow-green_combination_lock.jpg/1280px-Yellow-green_combination_lock.jpg"
+imageAlt: "Yellow-green combination lock"
+imageCredit: "Fumikas Sagisavas / CC0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Yellow-green_combination_lock.jpg"
+imageQuery: "combination lock"
+---
+
+This week the Ethereum Foundation published the first two posts in a series it calls PQAI, laying out how it wants Ethereum to prepare for a world with both quantum computers and increasingly capable AI. The headline is a clear technical direction: replace elliptic-curve signatures with hash-based ones, and standardize on Keccak-256 as the hash underneath. Here is what the posts actually say and what builders should take from them.
+
+## The plan in three parts
+
+According to the Foundation's November 23 post, "PQAI #0," the upgrade has three pieces:
+
+- **Consensus:** validators sign with hash-based keys, so finality no longer depends on elliptic curves.
+- **User accounts:** wallets get a simple path to migrate to hash-based signatures.
+- **Data:** blobs move to hash-based commitments.
+
+The post argues for hash-based cryptography after more than a year of evaluating candidate signature schemes. Its reasoning is that Ethereum already depends on the security of its hash functions, so this approach adds no new assumption. It is careful to say it does not claim AI can break today's cryptography. The argument is that swapping out assumptions believed to be weaker is prudent risk management.
+
+## Why Keccak-256
+
+The follow-up post, "PQAI #1" by Kev Wedderburn, recommends Keccak-256 for standard hashing, with related primitives built on the same permutation for other jobs. Keccak-duplex is proposed for Fiat-Shamir transforms and SHAKE256 for pseudorandom generation and key derivation.
+
+The post compares five candidates: Poseidon and Poseidon2, BLAKE3, BLAKE2, SHA2-256 and Keccak-256. A few points stand out:
+
+- It says proving speed no longer decides the choice. Binary-field SNARKs and GKR-based provers can now prove standard hashes at or above the roughly 500,000 hashes per second target for aggregation in leanVM, which the post maps to about 1,000 attestations per second.
+- It describes Keccak-256 as the most extensively analyzed unbroken traditional hash, with practical collisions reaching 5 of 24 rounds.
+- It rejects BLAKE3 because the design cuts rounds from 10 to 7 and has a sparse cryptanalysis record.
+- It notes the Foundation's Poseidon Cryptanalysis Initiative, launched in November 2024, has produced attacks on round-reduced versions, though neither full-round version is broken.
+- Keccak-256 is slower than some alternatives, especially natively against SHA2-256. The post accepts that cost.
+
+It also picks Keccak-256 over SHA3-256, which shares the same permutation, because Keccak-256 is already an EVM opcode and keeping both would invite integration bugs.
+
+## Timeline and trade-offs
+
+PQAI #0 says Justin Drake proposed December 2028 as a target at Devcon in Mumbai, while the Foundation's internal deadline remains 2029, with a timeline review planned for January. Ethlabs published "pqai27" and withdrew its Quick Slots proposal from the Hegotá upgrade to free engineering time. The remaining all-core-developers calls this year will discuss which features might be cut from the fork.
+
+The post is also upfront about costs: features teams have worked on for years will be delayed, BLS-based tooling must be reworked, and much larger signatures mean hardware requirements need close monitoring so home node operation stays viable. The Foundation says it has doubled the size of its protocol security team.
+
+## What builders should do
+
+The Foundation lists specific calls to action:
+
+- **Client developers:** implement the new signature and key-registry specs on devnets.
+- **Wallet and multisig teams:** plan a straightforward user migration path.
+- **Stakers and pools:** test validators with hash-based keys and report problems.
+- **Rollup teams:** test against the new blob commitments.
+- **Contract developers:** audit any assumption of pre-quantum cryptography, since contracts that bake in such assumptions will need updates.
+
+None of this is final. These are recommendations in a blog series, and the details will move through the usual specification and devnet process. But the direction is now stated plainly, and it affects anything that touches signatures, hashing or blob data.
+
+## Sources
+
+- [PQAI #0: Preparing Ethereum for a post-quantum, post-AI world (Ethereum Foundation Blog, Nov 23, 2026)](https://blog.ethereum.org/2026/11/23/pqai-0)
+- [PQAI #1: One hash to rule them all: Keccak-256 (Ethereum Foundation Blog, Nov 24, 2026)](https://blog.ethereum.org/2026/11/24/pqai-1)
+- [Ethereum Foundation Blog index](https://blog.ethereum.org)

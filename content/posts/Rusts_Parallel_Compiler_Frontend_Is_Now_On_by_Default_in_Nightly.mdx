@@ -1,0 +1,57 @@
+---
+title: "Rusts Parallel Compiler Frontend Is Now On by Default in Nightly"
+description: "Rust nightly now type checks and borrow checks on multiple threads by default, with big single-crate gains and a call for bug reports before stabilization."
+date: "2026-11-26"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/001_Car_factory_assembly_line_-_Opel_factory_in_Gliwice%2C_Poland.jpg/1280px-001_Car_factory_assembly_line_-_Opel_factory_in_Gliwice%2C_Poland.jpg"
+imageAlt: "Car factory assembly line with parallel workstations"
+imageCredit: "Marek Ślusarczyk (Tupungato) Photo portfolio / CC BY 3.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:001_Car_factory_assembly_line_-_Opel_factory_in_Gliwice,_Poland.jpg"
+imageQuery: "assembly line factory"
+---
+
+Rust compile times are a perennial complaint, and a long-running fix just reached its final testing phase. According to the Rust Blog post published November 16 by Jakub Beránek on behalf of the Compiler Team, the parallel frontend has been enabled by default on nightly since nightly-2026-11-14. Stable still uses the sequential frontend.
+
+## What changed
+
+Until now, the part of the compiler covering type checking and borrow checking ran on a single thread, while LLVM backend work was already parallel. On nightly, the frontend now runs on multiple threads. The team describes this as a way to find remaining issues before stabilizing it.
+
+The default is 2 frontend threads, a deliberately conservative choice to limit memory growth.
+
+## The numbers
+
+The Compiler Team reports aggregated wall-time changes for single-crate builds from scratch, compared with the sequential frontend:
+
+- **2 threads:** about 22 percent faster for check, 21 percent for clippy, 14 percent for debug and 12.5 percent for opt builds.
+- **4 threads:** about 38 percent faster for check and 36 percent for clippy, 29 percent for debug and 24 percent for opt.
+- **8 threads:** about 44 percent faster for check, 42 percent for clippy, 36 percent for debug and 28 percent for opt.
+
+For some crates, including cargo, diesel and nalgebra, cargo check on a single crate was almost three times faster with 8 threads.
+
+The post is honest about the limits of those figures. Single-crate numbers do not equal whole-project numbers. For an end-to-end cargo check of the cargo crate on an 8-core machine, the times were 36.7 seconds with one thread and 30.8 seconds with eight, roughly 15 percent faster. When cores are already saturated by LLVM or by Cargo building crates in parallel, the gains shrink. Incremental rebuilds improved by about 3 to 5 percent on average, though the authors say their benchmarks for that case are weak.
+
+## Configuring it
+
+To change the thread count, pass the jobs-frontend flag along with unstable options, via RUSTFLAGS or your Cargo config. The post's example is:
+
+```toml
+[build]
+rustflags = ["-Zunstable-options", "--jobs-frontend=8"]
+```
+
+Setting it to 1 opts out. The authors ask people who do so to explain why on GitHub or Zulip. Higher thread counts may use more memory and, in extreme cases, cause out-of-memory failures, and scaling beyond about 8 threads is expected to be weak.
+
+## Known issues
+
+- Diagnostic ordering may be nondeterministic.
+- Some binaries may not be reproducible, which the team treats as a bug. Open issues are tracked under the A-reproducibility and A-parallel-compiler labels.
+
+## What to do
+
+If you build on nightly, this is a cheap way to help. Compiler crashes and non-reproducible binaries are the most useful reports; file them at rust-lang/rust issue 113349 or in the parallel-rustc channel on Zulip. If you use CI that checks reproducible builds on nightly, it is worth watching for differences.
+
+The team says it will monitor reports over the next few months and plans to stabilize the parallel frontend if no major problems appear. Future work includes parallel macro expansion and name resolution, plus an open pull request to parallelize AST-to-HIR lowering. Nothing here changes stable Rust today, but it signals where build times are headed.
+
+## Sources
+
+- [Enabling the parallel frontend on nightly (Rust Blog, Nov 16, 2026)](https://blog.rust-lang.org/2026/11/16/enabling-parallel-frontend-on-nightly/)
+- [Rust Blog index](https://blog.rust-lang.org/)
