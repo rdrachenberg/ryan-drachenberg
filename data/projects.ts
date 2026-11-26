@@ -48,9 +48,9 @@ export const projects = [
     icon: EraserIcon,
   },
   {
-    name: "CCA-F Prep",
+    name: "CCAO-F Prep",
     description:
-      "A 60-question timed, self-scoring mock exam and 2-week study guide for the Claude Certified Architect – Foundations exam. Lightweight static HTML with no build step",
+      "A 60-question timed, self-scoring mock exam and 2-week study guide for the Claude Certified Associate – Foundations exam. Lightweight static HTML with no build step",
     link: {
       href: "https://cca-f-prep-kohl.vercel.app/exam",
       label: "cca-f-prep-kohl.vercel.app"

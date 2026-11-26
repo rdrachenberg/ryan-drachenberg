@@ -60,6 +60,13 @@ export default function AboutPage() {
                             </li>
                         ))}
                     </ul>
+                    <Link href='https://www.credly.com/badges/d5eab1a6-c9df-4a34-8ab3-fa2c1aba5309' target="__blank" className='group mt-10 flex items-center gap-4 text-zinc-800 transition hover:text-blue-500 dark:text-zinc-200 dark:hover:text-blue-500'>
+                        <Image src='/claude-certified-associate-foundations.png' alt='Claude Certified Associate – Foundations badge' width={96} height={96} className='h-24 w-24 flex-none'/>
+                        <span className='text-sm'>
+                            <span className='block font-medium'>Claude Certified Associate – Foundations</span>
+                            <span className='block text-zinc-500 dark:text-zinc-400'>Anthropic · CCAO-F · Verify on Credly</span>
+                        </span>
+                    </Link>
                 </div>
             </div>
         </div>
