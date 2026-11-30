@@ -1,0 +1,54 @@
+---
+title: "Glamsterdam Gets a Hoodi Testnet Date and Developers Should Watch EIP-8037"
+description: "Ethereum's Glamsterdam upgrade is reported headed to the Hoodi testnet on December 15. Here is what changes for contract developers, and what is still open."
+date: "2026-11-30"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/BalticServers_data_center.jpg/1280px-BalticServers_data_center.jpg"
+imageAlt: "Racks of servers lit by blue LEDs in a data center"
+imageCredit: "BalticServers.com / CC BY-SA 3.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+imageQuery: "server room data center"
+---
+
+Ethereum's next upgrade, Glamsterdam, took another step this week. Execution-layer teams met on the November 26 All Core Developers Consensus call, and according to Crypto Briefing's report on that call, Glamsterdam is scheduled to activate on the Hoodi testnet at 19:12 UTC on December 15, 2026. No mainnet date has been set. We want to look at what the upgrade changes and why one proposal in particular deserves attention from anyone who deploys contracts.
+
+## What is on the call record and what is not
+
+The public agenda for the call, tracked in the ethereum/pm repository, asked for an execution-layer go or no-go and said to set a Hoodi fork date in the week of December 14, or postpone. That issue records the agenda only. It shows no minutes or outcome, and the client commits it references (Lodestar scheduling the Gloas fork and a 200M gas limit on Hoodi, ethrex rescheduling Amsterdam on Hoodi) do not by themselves confirm a decision. So the December 15 date rests on press reporting of the call, not on a published decision we could open.
+
+Crypto Briefing also reports that mainnet activation could come in mid-to-late January 2027 at the earliest, and only if the Hoodi phase goes well. It describes compatibility audits that flagged about 200 concerns that could affect up to 15,000 contracts, with the highest-risk projects mostly fixed and the rest planning remediation by mid-December. Treat those figures as that outlet's reporting.
+
+## What Glamsterdam is
+
+Per the ethereum.org roadmap page, Glamsterdam combines the execution-layer Amsterdam upgrade and the consensus-layer Gloas upgrade, with three goals: faster transaction processing through parallelization, more block capacity, and controlled database growth. Headline pieces include:
+
+- **Enshrined proposer-builder separation (EIP-7732):** moves the proposer-builder handoff into the protocol, reducing reliance on third-party relays.
+- **Block-level access lists (EIP-7928):** each block carries a map of the state its transactions touch, so nodes can process non-overlapping transactions in parallel.
+- **Cheaper simple ETH transfers (EIP-2780)** and several state-pricing changes.
+
+The roadmap page says scope is frozen but can still change before mainnet because the meta EIP remains in draft.
+
+## Why EIP-8037 matters to builders
+
+EIP-8037 is the state-pricing piece. Its abstract says it raises the cost of creating new state so that larger block gas limits do not drive excessive state growth. According to the EIP text:
+
+- It introduces a cost-per-state-byte parameter set to 1,530 gas, calibrated to roughly 120 GiB of state growth per year at a 150M gas reference limit.
+- It meters state creation separately from execution, using two gas dimensions, so state costs do not count against the per-transaction execution cap from EIP-7825.
+- Its estimates: a new account costs about 183,600 state gas, a new storage slot about 97,920, and a 24 kB contract deployment about 37.8M gas.
+- Its authors report that after the gas limit rose from 30M to 60M, daily new state creation more than tripled, and they project that a 200M limit could push node state past a performance-degradation threshold within a year.
+
+The EIP also warns that deterministic deployment factories with hardcoded gas limits will fail on new networks unless regenerated or pre-deployed. At the time we opened it, the page listed the EIP as Last Call with a deadline of 2026-11-01 and still under peer review on Ethereum Magicians.
+
+## What to do
+
+- **App and contract teams:** test deployment scripts, factory patterns and account-creation-heavy flows on Hoodi once it activates, and re-check any hardcoded gas limits.
+- **Node and validator operators:** ethereum.org says to update to client versions that support Glamsterdam before mainnet, and notes that ETH holders need take no action. Anyone asking you to upgrade your ETH is likely a scam.
+- **Everyone:** watch for the mainnet date. It does not exist yet.
+
+The practical lesson is that gas assumptions baked into scripts age badly. Pricing state creation more honestly is good for network health, but it moves costs onto exactly the patterns that were cheap before.
+
+## Sources
+
+- [ethereum.org: Glamsterdam roadmap](https://ethereum.org/roadmap/glamsterdam/)
+- [EIP-8037: State creation gas cost increase](https://eips.ethereum.org/EIPS/eip-8037)
+- [ethereum/pm issue 2305: ACDC 192 agenda](https://github.com/ethereum/pm/issues/2305)
+- [Crypto Briefing: Ethereum's Glamsterdam upgrade set for December 15 test on Hoodi](https://cryptobriefing.com/ethereum-glamsterdam-hoodi-testnet-december-15/)
