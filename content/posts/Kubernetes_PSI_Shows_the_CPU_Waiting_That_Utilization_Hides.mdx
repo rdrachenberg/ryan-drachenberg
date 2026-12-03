@@ -1,0 +1,56 @@
+---
+title: "Kubernetes PSI Shows the CPU Waiting That Utilization Hides"
+description: "A new Kubernetes blog post shows two nodes with identical CPU usage but 0.33% versus 99.63% CPU pressure, and how PSI exposes the difference."
+date: "2026-12-03"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Server_Room_%2822397102849%29.jpg/1280px-Server_Room_%2822397102849%29.jpg"
+imageAlt: "Racks of servers inside a data center server room"
+imageCredit: "Carl Lender from Sunrise, USA / CC BY 2.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Server_Room_(22397102849).jpg"
+imageQuery: "server room"
+---
+
+Most of us reach for CPU utilization first when a service slows down. A December 1 post on the Kubernetes blog, written by Nitin Ware, makes a simple and slightly uncomfortable point: that number often cannot tell you whether your workload is waiting for a CPU at all. The post walks through a small experiment that makes the gap hard to ignore.
+
+## Utilization versus waiting
+
+Ware works on latency-sensitive AI inference services. According to the post, a node can be fully utilized with two tasks on two CPUs, or with six tasks competing for those same CPUs, and utilization looks similar in both cases while the amount of waiting differs a lot.
+
+Linux Pressure Stall Information (PSI) measures that waiting. The post says Kubernetes exposes PSI through the kubelet and that the metrics have been stable since Kubernetes v1.36.
+
+For CPU, the key number is called some. The post defines it as the share of time at least one task was ready to run but waiting for CPU. The kernel reports it as averages over 10, 60 and 300 seconds, named avg10, avg60 and avg300. A related value, full, covers the time when all tasks were waiting at once, and the author does not use it in the experiment.
+
+## The experiment
+
+Ware ran a kind cluster on a four-CPU machine, gave the worker node two CPUs, and ran busy-loop pods on it. Each reading below is an average of 12 samples taken 10 seconds apart.
+
+- **Run A, one pod with two loops:** kubectl top showed the worker using 2001m of CPU, and CPU pressure was 0.33 percent. Each loop had a CPU to itself.
+- **Run B, three pods with six loops:** kubectl top again showed 2001m, but CPU pressure was 99.63 percent. Six loops were competing for two CPUs.
+- **Run C, one pod with two loops and a 500m CPU limit:** the worker used about 0.51 of its two CPUs, leaving most of it idle, yet node CPU pressure averaged 75.23 percent.
+
+Run B also shows why per-pod numbers mislead. Each of the three pods reported only 616m to 708m of CPU in kubectl top, even though each still ran two busy loops. Those lower figures do not mean the pods need less CPU. They are sharing two CPUs, and pod-level PSI in the last reading showed 69, 99.73 and 99.79 percent pressure.
+
+In Run C, the post says the container was throttled in 1905 CFS periods, so the pressure came from the pod's own limit rather than competition. Adding node capacity would not help while the limit stays at 500m.
+
+## How to read it
+
+The post suggests a simple triage based on the three runs:
+
+- High utilization and low pressure: the work fits, and utilization alone is not a problem.
+- High utilization and high pressure: there is more runnable work than CPU, so look at what else is scheduled on the node, CPU requests and placement.
+- Pressure on a pod while the node has spare CPU: the pod is probably held back by its own CPU limit, so check the throttling counters.
+
+Ware also cautions against a universal threshold. A level that is normal for a batch job could be a problem for a latency-sensitive API, so the post recommends comparing pressure against the workload's own baseline and checking whether it rose along with latency or queue depth.
+
+## Where to find the data
+
+The post shows two places to read the signal. The kubelet Summary API reports CPU usage and PSI together for the node and for each pod and container, and the post gives a kubectl and jq command for it. If you use Prometheus, the kubelet's cadvisor endpoint exposes the per-container metric container_pressure_cpu_waiting_seconds_total.
+
+The reproduction steps need a Linux host with cgroup v2, a kernel with PSI enabled, and at least four CPUs. The author tested on kind v0.33.0 with Kubernetes v1.36.1.
+
+## What builders should take from it
+
+This is one author's controlled test on a local cluster, not a production benchmark, and the post says as much by recommending that you compare PSI with application metrics and traces before drawing conclusions. Still, it gives a concrete habit: when latency rises and utilization does not explain it, add pod-level CPU pressure and throttling counters to your dashboards. They can separate real contention from a limit you set yourself, which call for very different fixes.
+
+## Sources
+
+- [Beyond CPU Utilization: Using PSI to Diagnose Kubernetes Resource Contention (Kubernetes Blog, December 1, 2026)](https://kubernetes.io/blog/2026/12/01/using-psi-to-diagnose-kubernetes-resource-contention/)

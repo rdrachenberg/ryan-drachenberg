@@ -1,0 +1,55 @@
+---
+title: "US Agencies Say AI Advances Are No Immediate Threat to Cryptography but Urge Faster Upgrades"
+description: "A December 2 White House joint statement and reaction to new lattice research push crypto builders to treat post-quantum migration as ongoing work."
+date: "2026-12-03"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Love_padlocks_brooklyn_bridge.jpg/1280px-Love_padlocks_brooklyn_bridge.jpg"
+imageAlt: "Many padlocks attached to the Brooklyn Bridge railing"
+imageCredit: "Superbass / CC BY-SA 3.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Love_padlocks_brooklyn_bridge.jpg"
+imageQuery: "padlock"
+---
+
+Two things landed within a day of each other this week, and crypto developers are reading them together. On December 1, Anthropic published research on lattice cryptography. On December 2, US government agencies issued a joint statement on advances in AI and cryptography. Neither says today's systems are broken, but both point toward the same chore: plan for cryptography that you can replace.
+
+## What the government said
+
+The joint statement, dated December 2, 2026, carries the names of the Office of the National Cyber Director, the National Security Agency and the Cybersecurity and Infrastructure Security Agency, and is posted on whitehouse.gov. Its central assessment reads that, in consultation with technology companies, recent advances in AI "do not present an immediate and widespread threat" to cryptography currently in use.
+
+The statement adds that industry and government should work together to "expeditiously upgrade" digital infrastructure. It also refers to an executive order signed in June, Executive Order 14412, titled Securing the Nation Against Advanced Cryptographic Attacks, which aims to speed the move to a post-quantum readiness posture. The statement says the administration is bringing together AI developers, cloud providers, chip designers and critical infrastructure providers.
+
+The statement is general in tone. It sets no deadlines for the private sector, and nothing in it is specific to blockchains.
+
+## What the research was
+
+According to The Block, Anthropic released four theoretical papers on lattice cryptography on December 1 and said the results were found using unreleased Claude models. The Block reports that one paper presents a quantum algorithm for some of the math problems behind ML-KEM and ML-DSA, two post-quantum standards, that is asymptotically faster than previous methods but only at key sizes far beyond those used today.
+
+Per The Block, Anthropic itself said the results "do not have practical, real-world consequences for today's security systems." It also said it lowered its long-term confidence in structured lattices while its confidence in unstructured lattices rose. We have not independently opened the papers, so treat these details as Anthropic's claims as relayed by The Block.
+
+## How the crypto world reacted
+
+The Block reported several reactions:
+
+- Coinbase said the research does not affect the signature systems Bitcoin and Ethereum use now, nor the hash-based approaches considered for future upgrades, and that it would keep assessing developments through its quantum advisory board.
+- Ethereum researcher Justin Drake called the attack's constants impractical but noted that large constants have shrunk before.
+- Alex Pruden of Project Eleven argued that post-quantum security should not be a one-time upgrade, because standards rest on assumptions that can change.
+- The Block also notes that Bitcoin and Ethereum do not use lattice-based signatures today.
+
+The Block further reports that the NSA urged owners and vendors of national security systems to accelerate their move to post-quantum cryptography, citing the CNSA 2.0 suite. We could not open the NSA's own release, so that part rests on The Block's account.
+
+## What builders should take from it
+
+The practical lesson is less about any single paper and more about design:
+
+- **Crypto agility.** Wallets, custody systems and smart contracts that hard-code one signature scheme are harder to move than ones built for replacement.
+- **Inventory first.** Know where keys, signatures and key exchange appear in your stack before a migration becomes urgent.
+- **Do not overreact.** The government statement and the researchers quoted by The Block all say there is no immediate break, so the right response is planning, not panic.
+
+This is not a prediction about prices or timelines, and nothing here is financial advice. It is a reminder that cryptographic assumptions have a shelf life, and systems that can swap them out are the ones that handle surprises well.
+
+## Sources
+
+- [Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities (White House page, December 2, 2026)](https://www.whitehouse.gov/briefings-statements/2026/12/joint-statement-on-recent-advances-in-cryptographic-and-cybersecurity-capabilities/)
+- [Encryption Statement PDF (White House, December 2, 2026)](https://www.whitehouse.gov/wp-content/uploads/2026/12/Encryption-Statement.pdf)
+- [NSA urges faster post-quantum shift as crypto weighs Anthropic's lattice research (The Block)](https://www.theblock.co/news/ecosystems/2026-12-02-nsa-urges-faster-post-quantum-shift-as-crypto-weighs-anthropics-lattice-research-449534)
+- [Anthropic releases lattice cryptography research, says findings pose no practical threat today (The Block)](https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218)
+- [Coinbase, Bitget and others respond to Anthropic quantum research (The Block)](https://www.theblock.co/news/ecosystems/2026-12-01-coinbase-bitget-anthropic-quantum-research-post-quantum-448317)
