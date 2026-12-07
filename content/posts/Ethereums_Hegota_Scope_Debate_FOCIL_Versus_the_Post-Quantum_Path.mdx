@@ -1,0 +1,51 @@
+---
+title: "Ethereum's Hegotá Scope Debate: FOCIL Versus the Post-Quantum Path"
+description: "Core developers are weighing whether censorship-resistance work on FOCIL fits in Hegotá alongside post-quantum changes. Here is what the public record shows."
+date: "2026-12-07"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Padlock_with_chain.jpg/1280px-Padlock_with_chain.jpg"
+imageAlt: "A padlock secured with a chain"
+imageCredit: "Lacz02 / CC BY-SA 4.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Padlock_with_chain.jpg"
+imageQuery: "padlock"
+---
+
+Ethereum's next-but-one upgrade, Hegotá, does not have a final scope yet, and the argument over it says a lot about where protocol engineering attention is going. The central question is whether FOCIL, a censorship-resistance feature, can ship alongside the work needed to make Ethereum resistant to quantum attacks, or whether one has to wait for the other.
+
+## What FOCIL is meant to do
+
+According to the ethereum.org roadmap page for Hegotá, FOCIL (EIP-7805) is designed so that a single block builder cannot quietly exclude a valid transaction. Today one party builds a block and chooses its contents. Under FOCIL, a committee of validators proposes transactions that should be included, and the builder is expected to honor those lists.
+
+The same page lists frame transactions (EIP-8141) as the other scheduled change. These let an account define its own validity rules instead of relying on one fixed signature scheme, which the page presents as a route toward quantum-resistant signatures. It also describes Hegotá as in planning, with a mainnet target of Q2 2027 that is not confirmed.
+
+## What the debate looks like
+
+CryptoSlate reported on the November 26 core developer discussion: FOCIL stayed on the Hegotá schedule, but the final scope decision was deferred. The positions it described were:
+
+- **Keep both.** FOCIL co-author Jihoon Song wanted FOCIL to stay in Hegotá while post-quantum consensus work proceeds in parallel.
+- **Defer FOCIL.** Caspar Schwarz-Schilling of Ethlabs argued that the same small group of researchers and client developers would be needed for both efforts, so FOCIL should wait.
+- **Narrow it.** Barnabas Busa proposed a smaller version that enforces inclusion for certain existing transaction types and excuses builders from including frame transactions.
+
+CryptoSlate also noted an unresolved technical point: the FOCIL draft uses BLS signatures, which would need a quantum-resistant replacement.
+
+## The December 3 call
+
+The public agenda for All Core Devs Execution call 250 on December 3, in the Ethereum pm repository, shows the debate continuing. One participant, yperbasis, described a scenario where a builder leaves just enough gas unused to pass the inclusion check while excluding a targeted transaction, and concluded that FOCIL in its current form is not ready for Hegotá. Another participant, rjl493456442, replied that sustained censorship would get more expensive as base fees rise, and that senders can raise fee caps to stay eligible.
+
+The agenda also shows a proposal from kevaundray for an execution-layer-only fork with the minimum post-quantum package, and a request that execution teams post per-EIP keep or drop lists before call 251 on December 17. The page contains the agenda and comments only, not meeting minutes, so we cannot say from it what was decided. Check the minutes before treating any scope as settled.
+
+## Nearer-term dates
+
+The same agenda records that Glamsterdam is set to fork on the Hoodi testnet on December 15, with a mainnet target of January 26 and client releases expected by year end. Those are targets from an agenda, not guarantees.
+
+## What builders should take from this
+
+- **Do not hard-code Hegotá assumptions.** Scope is still moving, and EIP numbers or features could change before any fork.
+- **Watch account abstraction direction.** Frame transactions keep appearing as a priority on the post-quantum path, which matters for wallet and smart-account developers.
+- **Plan for signature agility.** If you maintain systems that assume one signature scheme, the roadmap suggests flexibility will matter.
+- **Follow primary sources.** The pm repository and the roadmap page move faster than secondary coverage.
+
+## Sources
+
+- [ethereum.org: Hegotá roadmap](https://ethereum.org/roadmap/hegota/)
+- [Ethereum pm: ACDE 250 agenda, December 3, 2026](https://github.com/ethereum/pm/issues/2316)
+- [CryptoSlate: Ethereum's quantum defense plans could delay a major upgrade to stop transaction censorship](https://cryptoslate.com/ethereums-quantum-defense-plans-could-delay-a-major-upgrade-to-stop-transaction-censorship/)
