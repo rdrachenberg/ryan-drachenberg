@@ -1,0 +1,54 @@
+---
+title: "SEC Proposes Net Capital and Custody Rules for Broker-Dealers Holding Crypto"
+description: "The SEC's December 8 proposal would set haircuts, a new custody rule and crypto-specific recordkeeping for broker-dealers. Here is what builders should know."
+date: "2026-12-10"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Fifteenth_Street_Financial_Historic_District-4.jpg/1280px-Fifteenth_Street_Financial_Historic_District-4.jpg"
+imageAlt: "Red-brick historic bank building with a clock tower in Washington, D.C."
+imageCredit: "Almonroth / CC BY-SA 3.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Fifteenth_Street_Financial_Historic_District-4.jpg"
+imageQuery: "Washington D.C. financial district building"
+---
+
+On December 8, the SEC proposed amendments to the financial responsibility rules that govern broker-dealers, aimed at firms that deal in tokenized securities and non-security crypto assets. For anyone building custody, trading or compliance tooling, this is one of the more concrete pieces of rulemaking we have seen, because it gets into capital, reserves and even which onchain data fields a firm must keep.
+
+## What the SEC proposed
+
+According to the SEC's press release (2026-126) and fact sheet, the proposal amends existing rules and adds a new customer protection rule for broker-dealers that custody customers' non-security crypto assets. SEC Chairman Paul Atkins described the goal in his statement as "a clear pathway for broker-dealers to custody non-security crypto assets on behalf of their customers."
+
+The main pieces, per the fact sheet:
+
+- **Net capital:** fixed-dollar minimum net capital for firms active in non-security crypto assets, standardized haircuts for payment stablecoins, a "readily marketable" test for crypto assets that are spot commodities, and undue and portfolio concentration charges.
+- **Tokenized securities:** Rule 15c3-3 would be amended to describe how a broker-dealer can establish possession through self-custody, or "control" through specified control locations.
+- **A new Rule 15c3-6 and 15c3-6a:** closely modeled on Rule 15c3-3, with a possession or control requirement and customer reserve computations for non-security crypto assets.
+- **Books, records and reporting:** changes to Rules 17a-3, 17a-4, 17a-5, 17a-11 and 17a-13, plus related forms.
+
+## The numbers in the chairman's statement
+
+Atkins's statement says the SEC would set objective criteria for which non-security crypto assets get the 20 percent haircut that already applies to readily marketable spot commodities. Payment stablecoins that meet the GENIUS Act's requirements would get a 2 percent haircut. The statement also notes that non-security crypto assets are not protected by the Securities Investor Protection Act, a limit worth stating plainly to customers.
+
+The SEC says the comment period runs 60 days from publication of the proposing release in the Federal Register. We did not review the full proposing release text, so details beyond the press release, fact sheet and statement should be checked against it.
+
+## The developer angle
+
+The most interesting part for builders is the recordkeeping list. The fact sheet says Rule 17a-3 would add data elements unique to tokenized securities and non-security crypto assets:
+
+- the transaction hash, or comparable identifier where none exists
+- wallet addresses
+- smart contract addresses
+- the timestamp of the block's creation
+- a digital token identifier
+- the crypto asset pair
+
+That reads like a schema. If this survives into a final rule, books-and-records systems at registered firms would need to capture and retain onchain identifiers alongside traditional trade data, and reconciling wallet and contract addresses to customer accounts becomes a regulated function, not a nice-to-have.
+
+The custody framing matters too. Defining "control" through specified control locations, and mirroring reserve computations from the existing customer protection rule, suggests custody architecture such as key management, segregation and proof of reserves will be judged against a familiar rulebook.
+
+## What to watch
+
+This is a proposal, not a final rule. Comments could change haircut treatment, the readily marketable test or the custody conditions. Teams that sell infrastructure to broker-dealers should read the proposing release, map the new data elements to their own models, and consider commenting during the 60-day window.
+
+## Sources
+
+- [SEC press release 2026-126: proposed amendments to broker-dealer financial responsibility requirements for crypto assets](https://www.sec.gov/newsroom/press-releases/2026-126-sec-proposes-amendments-broker-dealer-financial-responsibility-requirements-crypto-assets)
+- [SEC fact sheet: Broker-Dealer Financial Responsibility Rules as Applied to Tokenized Securities and Non-Security Crypto Assets](https://www.sec.gov/files/34-107081-fact-sheet.pdf)
+- [Statement of Chairman Paul S. Atkins on the proposed amendments](https://www.sec.gov/newsroom/speeches-statements/atkins-120826-statement-proposed-amendments-broker-dealer-financial-responsibility-rules-applied-crypto-assets)

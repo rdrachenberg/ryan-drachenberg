@@ -1,0 +1,52 @@
+---
+title: "Ethereum Foundation Warns That the BN254 Curve Should Be Treated as Insecure"
+description: "Two Ethereum Foundation researchers say BN254, the curve behind Tornado Cash and many zk proofs, is no longer safe. Here is what is known and what builders should check."
+date: "2026-12-10"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Padlock_Valimokatu_Oulu_20250307_03.jpg/1280px-Padlock_Valimokatu_Oulu_20250307_03.jpg"
+imageAlt: "Rusty padlock hanging from an iron latch on a wooden door"
+imageCredit: "Estormiz / CC0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Padlock_Valimokatu_Oulu_20250307_03.jpg"
+imageQuery: "padlock"
+---
+
+On December 6, two Ethereum Foundation researchers published a short and blunt security warning: BN254, an elliptic curve used to verify many zero-knowledge proofs, should now be treated as broken. The stakes are specific. Plenty of privacy tools, rollups and bridges lean on this curve, and some of them cannot be patched easily.
+
+## What the Ethereum Foundation said
+
+The post, written by Justin Drake and Antonio Sanso, says "BN254 should now be treated as insecure, including against classical, non-quantum attackers." It is careful about scope. According to the post, Ethereum L1 is not at risk, ETH and tokens in ordinary wallets need no action, and most Ethereum applications are unaffected.
+
+The post names Tornado Cash as the clearest case and advises its users to withdraw. It also says RAILGUN and Privacy Pools depend on BN254 and that their users should follow guidance from those applications. Rollups, bridges and apps on any chain that use BN254 proofs are told to re-examine their defense in depth.
+
+The tone for users is calm: withdraw over the coming weeks, "do not panic and do not rush", send funds to a wallet you control, use a fresh address per withdrawal, never share your deposit note, and beware of fake recovery sites.
+
+## What is not yet public
+
+The warning does not link to a paper or a concrete exploit. The Register reported that the algorithms and attack methods behind it have not been disclosed, and that it follows recent reports of AI-assisted cryptanalysis. It also reported that Drake pointed to a material chance that a single forged proof could drain Tornado Cash at a compute cost far below the funds it secures, while Vitalik Buterin said BN254 is probably fine for small amounts but breakable at high cost, with real uncertainty about where the threshold sits.
+
+On numbers, The Register reported that BN254 was designed for 128-bit security, that 2016 research cut that to roughly 100 bits, and that Buterin estimates about 78 bits even without new attacks. The 60-bit figure he floated for unconfirmed advances is speculative, and we would treat it that way.
+
+## How projects are responding
+
+Bankless reported project responses as of Monday morning, and these are the projects' own claims, not independently verified:
+
+- Linea, Base, Mantle and Taiko said a forged BN254 proof cannot move user funds on its own, citing approved-only provers, a second proof system or an optimistic fallback.
+- ZKsync is adding a hash-based zkVM as a second proof, so batches settle only if both proofs verify, with a year-end target.
+- Privacy Pools is upgrading its v2 cryptography, and RAILGUN says it has an upgrade path ready.
+- Tornado Cash is the most exposed, according to Bankless, because its verifier sits in non-upgradeable contracts.
+
+## What builders should take from this
+
+The lesson is architectural more than cryptographic. A few practical checks:
+
+- Inventory every place you verify a proof on BN254, including the precompiles, third-party verifier contracts and bridge components.
+- Ask what a forged proof could actually do. If it can move funds directly, add a second independent proof, a delay, or a rate limit.
+- Know whether your verifier is upgradeable. Immutable verifiers have no escape hatch.
+- Watch the fallback curve question. Bankless reports Buterin saying BLS12-381 is no longer comfortably safe, and The Register reports a similar view, which pushes teams toward hash-based proofs that cost more to verify onchain.
+
+None of this is a prediction of an attack. It is a reminder that a security margin you inherited years ago can shrink, and that designs with layered proofs age better than designs with a single point of cryptographic trust.
+
+## Sources
+
+- [A security warning about the BN254 curve, Ethereum Foundation Blog](https://blog.ethereum.org/2026/12/06/bn254-security-warning)
+- [The Register: Ethereum Foundation warns BN254 is insecure](https://www.theregister.com/a/5314941)
+- [Bankless: ZK teams scramble after Ethereum Foundation declares BN254 insecure](https://www.bankless.com/read/news/zk-teams-scramble-after-ethereum-foundation-declares-bn254-insecure.md)
