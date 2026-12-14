@@ -1,0 +1,61 @@
+---
+title: "Bitcoin Developers Publish a Hash-Based Post-Quantum Design Backed by Major Firms"
+description: "A group of Bitcoin developers proposed a new output type built around the SHRINCS hash-based signature, and a firm-backed consortium pledged support."
+date: "2026-12-14"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Entrance_door_of_the_Crown_Jewels_vault_at_the_Tower_of_London.jpg/1280px-Entrance_door_of_the_Crown_Jewels_vault_at_the_Tower_of_London.jpg"
+imageAlt: "Open stainless steel vault door with a bolt mechanism"
+imageCredit: "Maggie Jones / Public domain, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Entrance_door_of_the_Crown_Jewels_vault_at_the_Tower_of_London.jpg"
+imageQuery: "vault door"
+---
+
+On December 7, a group of Bitcoin developers posted a design for a cryptography upgrade on Delving Bitcoin, the developer forum. The same day, the Bitcoin Security Consortium, whose members include BlackRock, Coinbase, Fidelity Digital Assets and Strategy, said it would back the effort, according to Bloomberg and The Block. It is a design proposal under public discussion, not a soft fork with an activation date.
+
+## What the developers proposed
+
+The post was written by developer AntoineP with nine collaborators, including Pieter Wuille, Matt Corallo and Murch. Their stated motivation is that confidence in the security of secp256k1's elliptic-curve discrete logarithm problem is, in their words, "eroding." They argue for moving to more conservative cryptographic assumptions.
+
+The design has a few parts:
+
+- A new output type that commits to the root of a Merkle tree of Tapscript-like scripts.
+- Two kinds of leaves: post-quantum leaves using SHRINCS, and elliptic-curve leaves using P-521. A December 8 edit added hybrid options that include secp256k1.
+- A "tripwire" rule that enshrines the expectation that the P-521 leaf version would be disabled after a cryptographic break.
+- A requirement that wallets provide a SHRINCS spending path, so funds stay spendable if elliptic-curve leaves are ever disabled.
+
+## About SHRINCS
+
+According to the post, SHRINCS is hash-based, with security resting only on SHA256. Signatures are up to 5,777 bytes, compared with 7,856 bytes for SLH-DSA-SHA2-128s, and a stateful optimized path can produce signatures as small as 548 bytes. The authors say signing and verification match FIPS 205 algorithms, which they believe would let post-quantum hardware security modules sign Bitcoin transactions.
+
+The authors also explain why they did not pick ML-DSA: choosing parameters today that will stay secure long term is, in their view, impractical on a compressed timeline.
+
+## The tripwire
+
+The tripwire is the most unusual piece. A comment attributed to sipa in the post says it "is not a security mechanism" and is not expected to trigger. It is a game-theoretic tool meant to make a future emergency upgrade easier by setting the expectation in advance.
+
+## Open questions from the thread
+
+Replies through December 8 show the design is far from settled. Commenters raised several points:
+
+- One asked for a zero-knowledge proof of a secp256k1 break and warned against unverified emergency claims.
+- Several wanted secp256k1 kept as an option, while one said disabling it would be close to confiscation.
+- Others questioned P-521, noting its 521-bit order complicates hashing and nonce derivation.
+- Some asked how much independent cryptanalysis SHRINCS has had, and whether any shipping HSM supports its stateless path.
+- One suggested a separate post-quantum leaf per device to avoid state reuse in stateful signing.
+
+The post gives no concrete adoption dates beyond a "short timeline." Per The Block, the developers said on December 4 they would draft BIPs with code, and Bloomberg reports the goal is a set of proposals by the end of January.
+
+## What builders should take from this
+
+- Treat this as a design under review. Nothing here changes consensus today.
+- Wallet and custody teams should note the signature sizes and the stateful path. State management across devices is a real design constraint, not an afterthought.
+- Hardware wallet and HSM vendors have a clear interest in the FIPS 205 compatibility claim.
+- Watch the BIP drafts. The January deliverable is where the discussion becomes concrete.
+
+This also sits in a wider context: The Block's December 3 roundup describes other chains, including Solana, Avalanche, BNB Chain and Polygon, publishing their own post-quantum plans after U.S. agencies urged faster migration. Bitcoin's version is notable for how deliberately it hedges between old and new assumptions.
+
+## Sources
+
+- [Design for a Bitcoin cryptography upgrade, Delving Bitcoin](https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338)
+- [Bitcoin developers detail post-quantum upgrade as industry giants pledge support, The Block](https://theblock.co/news/ecosystems/2026-12-08-bitcoin-developers-post-quantum-upgrade-proposal-451186)
+- [Coinbase, BlackRock back push to fortify Bitcoin's tech defense, Bloomberg Government](https://news.bgov.com/crypto/coinbase-blackrock-back-push-to-fortify-bitcoins-tech-defense)
+- [Solana, Ethereum and other major blockchains advance post-quantum roadmaps, The Block](https://theblock.co/news/ecosystems/2026-12-03-solana-ethereum-major-blockchains-advance-post-quantum-roadmaps-fresh-cryptography-scares-449707)

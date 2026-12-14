@@ -1,0 +1,52 @@
+---
+title: "Chrome DevTools Adds Source Map Scopes and Logpoints for AI Agents"
+description: "The December 2026 DevTools update brings original variable names to minified code and gives the DevTools MCP server logpoints, WebAuthn and heap analysis."
+date: "2026-12-14"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Magnifying_glass2.jpg/1280px-Magnifying_glass2.jpg"
+imageAlt: "Magnifying glass held over a postage stamp"
+imageCredit: "Heptagon / Public domain, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Magnifying_glass2.jpg"
+imageQuery: "magnifying glass"
+---
+
+The Chrome team's December 2026 edition of "New in DevTools," published November 13 and covering Chrome 157 and 158, has two themes that matter for everyday debugging: better handling of minified and compiled code, and a growing toolbox for AI agents that drive the browser through the DevTools MCP server.
+
+## Debugging original code, not minified output
+
+According to the Chrome for Developers post, DevTools now uses the ECMA-426 source map `scopes` proposal to rebuild the original lexical scope tree. In practice, that changes several things:
+
+- The Scope pane shows authored variable names instead of minified identifiers.
+- Stack traces resolve original function names, merge outlined helper frames into their logical callers, and filter compiler-generated frames.
+- Step, Step over and Step out handle inlined and outlined functions using the source map scopes.
+- The Console, Watch expressions and conditional breakpoints or logpoints accept authored variable names, with autocomplete.
+
+If your build pipeline emits source maps, this is a good reason to check whether your bundler can emit the scopes information.
+
+## DevTools for agents
+
+The MCP server went from version 1.11.0 to 1.13.0 in this cycle. The post lists these additions:
+
+- **Logpoints:** a `set_logpoints` tool adds logpoints at served script URLs or source-mapped paths, logging to `list_console_messages` without pausing execution.
+- **Virtual WebAuthn authenticators:** `configure_webauthn` sets up virtual `ctap2` or `u2f` authenticators, useful for testing passkey and security key flows.
+- **Live config reload:** the `--watchConfig` flag hot-reloads configuration, including blocked and allowed URL patterns, without a restart.
+- **Offline heap snapshots:** `.heapsnapshot` files can be analyzed without a browser connection, and `analyze_heapsnapshot_contexts` inspects memory retained by V8 execution contexts.
+- **Parallel calls and screencasts:** independent tool calls can run in parallel, and screencasts record at device pixel resolution by default.
+
+The AI assistance panel can also run full multi-category Lighthouse reports, plus `agentic-browsing` audits, and receives a structured summary of failing audits.
+
+## Smaller changes worth knowing
+
+- **Elements:** you can force `:buffering` and `:stalled` states on audio and video elements, and an interactive swatch lets you force individual `position-try-fallbacks` positions on anchored elements.
+- **Styles:** the Styles tab respects `@layer` and origin order when resolving `!important` declarations.
+- **Performance:** the post says trace parsing is roughly 26 percent faster on large traces, with lower peak memory use.
+- **Issues and storage:** the Issues panel flags geolocation requests made without a user gesture, and Clear site data now includes File System storage.
+
+## What to take from it
+
+The source map scopes work only helps if your toolchain produces the data. Check your bundler and compiler versions, then try debugging a production build with a source map and see whether variable names come through.
+
+For teams using coding agents, logpoints and virtual authenticators are the interesting pair. Logpoints let an agent observe running code without pausing it, and virtual WebAuthn lets it exercise login flows that previously needed a physical key. As with any agent tooling, we would scope the allowed URL patterns tightly, which the new config reloading makes easier to adjust mid-session.
+
+## Sources
+
+- [New in DevTools December 2026, Chrome for Developers](https://developer.chrome.com/blog/new-in-devtools-december-2026)
