@@ -1,0 +1,51 @@
+---
+title: "The FDIC Finalizes Its GENIUS Act Rule for Bank Stablecoin Issuers"
+description: "The FDIC board approved its final GENIUS Act rule on December 10. Here is what it says about subsidiaries, reserves, deposit insurance and tokenized deposits."
+date: "2026-12-17"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Federal_Deposit_Insurance_Corporation_Headquarters_%2853844538271%29.jpg/1280px-Federal_Deposit_Insurance_Corporation_Headquarters_%2853844538271%29.jpg"
+imageAlt: "Federal Deposit Insurance Corporation headquarters building"
+imageCredit: "ajay_suresh / CC BY 2.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Federal_Deposit_Insurance_Corporation_Headquarters_(53844538271).jpg"
+imageQuery: "Federal Deposit Insurance Corporation"
+---
+
+On December 10, 2026, the FDIC Board of Directors approved a final rule implementing the GENIUS Act. According to the FDIC's press release, the rule sets up a framework for FDIC-supervised institutions to issue payment stablecoins through subsidiaries. It follows the OCC's October final rule, which we covered earlier, and American Banker reports that the FDIC wrote its rule in coordination with the OCC and that it largely mirrors the OCC's version.
+
+## What the rule covers
+
+Per the FDIC's release, the rule addresses:
+
+- **Applications:** procedures for filing to issue payment stablecoins.
+- **Prudential requirements:** issuer activities, reserve assets, and redemption of payment stablecoins, along with capital and risk management standards for FDIC-supervised permitted payment stablecoin issuers.
+- **Custody:** requirements for FDIC-supervised institutions that provide certain custody and safekeeping services for payment stablecoins.
+
+The full Federal Register notice is attached to the press release. We only read the release and a news report, so anyone building against the rule should read the notice itself for the exact numbers and definitions.
+
+## Deposit insurance: the part builders should read twice
+
+Two statements in the press release stand out:
+
+- Deposits at insured institutions that serve as reserves backing stablecoins are not insured to stablecoin holders on a pass-through basis. In plain terms, holding a stablecoin does not give you FDIC coverage on the reserves behind it.
+- Tokenized deposits that meet the statutory definition of deposit are treated like other deposits under the FDIC's deposit insurance rules.
+
+American Banker adds that reserves held at banks are treated as issuer deposits insured up to 250,000 dollars, and quotes FDIC Chair Travis Hill saying the agency is considering whether additional clarity or guidance would be useful on tokenized deposits. That is reporting rather than rule text, so verify it against the notice.
+
+The distinction between a stablecoin and a tokenized deposit is now concrete in federal policy. If your product markets either, the wording of your disclosures matters.
+
+## Timing
+
+The FDIC says the rule takes effect January 18, 2027, the same date the GENIUS Act takes effect. That leaves about a month for banks and their partners to finish application plans.
+
+## What a builder should take from this
+
+- **Bank-issued stablecoins are coming through subsidiaries.** Expect integrations with bank-owned issuers, not just nonbank issuers.
+- **Do not imply pass-through insurance.** Interfaces and marketing copy should not suggest stablecoin holders are FDIC insured.
+- **Watch the tokenized deposit line.** Whether an instrument qualifies as a deposit decides its regulatory treatment, which affects architecture choices like transferability and programmability.
+- **Two regulators, one template.** With the OCC and FDIC rules aligned, compliance work for a bank partner should look similar across charters, though other agencies have their own rulemakings.
+
+This post is analysis, not legal or financial advice.
+
+## Sources
+
+- [FDIC: Board Approves Final Rule Implementing the GENIUS Act](https://www.fdic.gov/news/press-releases/2026/fdic-board-approves-final-rule-implementing-genius-act)
+- [American Banker: FDIC finalizes GENIUS Act stablecoin rules](https://www.americanbanker.com/news/fdic-finalizes-genius-act-stablecoin-rules)

@@ -1,0 +1,56 @@
+---
+title: "Ethereum's Glamsterdam Upgrade Hits Hoodi: What Contract Developers Should Test"
+description: "Glamsterdam is scheduled for the Hoodi testnet on December 15. Here is what changes in gas, contract size and block processing, and what to test."
+date: "2026-12-17"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Colorful_canal_houses_at_golden_hour_in_Damrak_avenue_Amsterdam_the_Netherlands.jpg/1280px-Colorful_canal_houses_at_golden_hour_in_Damrak_avenue_Amsterdam_the_Netherlands.jpg"
+imageAlt: "Colorful canal houses along an Amsterdam canal at golden hour"
+imageCredit: "Basile Morin / CC BY-SA 4.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Colorful_canal_houses_at_golden_hour_in_Damrak_avenue_Amsterdam_the_Netherlands.jpg"
+imageQuery: "Amsterdam canal houses"
+---
+
+Ethereum's next hard fork, Glamsterdam, was scheduled to activate on the Hoodi testnet on December 15, 2026. According to The Block, core developers settled on that date during the November 26 consensus-layer call, agreeing to proceed under the existing specification. The upgrade has been live on Sepolia since October 6. We have not opened a source confirming how the Hoodi activation itself went, so this post covers what was scheduled and what it means for builders.
+
+## Where the schedule stands
+
+ethereum.org's Glamsterdam roadmap page lists Hoodi activation for December 15, 2026 at 19:12:24 UTC, at epoch 143,616, with the block gas limit rising to 200 million at the same epoch. Mainnet is described as tentatively January 26, 2027, with the page stressing that the date is not confirmed and depends on a smooth Hoodi upgrade. The Block's report from November 27 said no mainnet date had been set at that point, so treat January as a target rather than a commitment.
+
+The name combines Gloas, the consensus-layer upgrade, and Amsterdam, the execution-layer one.
+
+## The headline changes
+
+Two features anchor the fork, according to ethereum.org:
+
+- **Enshrined proposer-builder separation (EIP-7732):** moves the handoff between block proposers and builders into the protocol, reducing reliance on off-protocol relays, and widens the propagation window from roughly 2 seconds to roughly 9.
+- **Block-level access lists (EIP-7928):** each block carries a map of the accounts and storage slots it touches, plus post-execution values.
+
+The EIP text for block-level access lists explains why that matters. Clients that know the access set ahead of time can prefetch state from disk in parallel and run non-overlapping transactions concurrently. The EIP's rationale estimates that 60 to 80 percent of transactions touch disjoint storage slots. The block header gains a hash of the RLP-encoded list, and the Engine API gains new payload methods to carry it. As of the page we read, the EIP was in Last Call.
+
+## What changes for contract developers
+
+The roadmap page lists several repricing and limit changes that can affect application code:
+
+- **State creation costs more.** EIP-8037 raises and separately meters the gas cost of creating new state. A plain transfer to an existing account still costs 21,000 gas, but a transfer that creates a new account costs about 204,600 gas, per ethereum.org.
+- **Hardcoded gas limits can break.** Wallets and apps that fix a 21,000 gas limit should estimate gas instead. The page warns that an under-funded transaction can still be included without moving any ETH.
+- **Larger contracts.** EIP-7954 raises the maximum deployed code size from 24,576 bytes to 65,536 bytes and the initcode limit from 49,152 to 131,072 bytes. The EIP notes that existing contracts are unaffected, and acknowledges a marginal increase in denial-of-service risk that it considers conservative.
+- **ETH transfer logs.** EIP-7708 emits a log for every non-zero ETH transfer or burn, which gives accounting code a cleaner signal than tracing.
+
+Code that depends on fixed gas stipends is the most likely to surprise you. The roadmap page recommends testing critical paths on Sepolia or Hoodi before mainnet.
+
+## A practical checklist
+
+- Replace hardcoded gas limits with estimation, especially for transfers to fresh addresses.
+- Re-run gas-sensitive test suites against Sepolia, where the fork is already live.
+- If you operate nodes or validators, update both execution and consensus clients before activation.
+- If you hit contract size limits today, read EIP-7954 before redesigning, but do not ship around a limit that is still pending.
+
+## The next fork is already being debated
+
+The Block also reported that Hegota discussions continue. Fork-choice enforced inclusion lists remain its headliner, but participants debated scaling them back to prioritize post-quantum work. No final decision was made, and the full scope was due for review on a call roughly two weeks after November 26.
+
+## Sources
+
+- [The Block: Ethereum devs schedule Glamsterdam upgrade for Hoodi testnet on Dec. 15](https://theblock.co/news/ecosystems/2026-11-27-ethereum-devs-schedule-glamsterdam-upgrade-hoodi-447051)
+- [ethereum.org: Glamsterdam roadmap](https://ethereum.org/roadmap/glamsterdam/)
+- [EIP-7928: Block-Level Access Lists](https://eips.ethereum.org/EIPS/eip-7928)
+- [EIP-7954: Increase Maximum Contract Size](https://eips.ethereum.org/EIPS/eip-7954)
