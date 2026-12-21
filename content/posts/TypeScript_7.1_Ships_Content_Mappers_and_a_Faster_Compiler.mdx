@@ -1,0 +1,60 @@
+---
+title: "TypeScript 7.1 Ships Content Mappers and a Faster Compiler"
+description: "TypeScript 7.1 is stable, adding content mappers for Vue, Astro and MDX files, ES2026 targets and faster, leaner type checking."
+date: "2026-12-21"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Numerical_Keys_on_a_Vintage_Typewriter.jpg/1280px-Numerical_Keys_on_a_Vintage_Typewriter.jpg"
+imageAlt: "Close-up of numeric keys on a vintage typewriter"
+imageCredit: "Mathieu Landretti / CC BY-SA 4.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Numerical_Keys_on_a_Vintage_Typewriter.jpg"
+imageQuery: "typewriter keys"
+---
+
+TypeScript 7.1 reached stable on December 17, according to the TypeScript team's announcement on the Microsoft developer blog. It follows a beta in July and a release candidate that the post dates to December 4. The headline feature is a plugin point called content mappers, but the compiler speedups and a few breaking changes are just as relevant if you maintain a large codebase.
+
+## Content mappers
+
+Many projects keep TypeScript inside files that are not plain TypeScript, such as .vue, .astro or .mdx. Content mappers let a file type with embedded code expose a virtual TypeScript view of itself, with mappings back to the original file. That gives the compiler and editor a way to type-check those files without each tool reinventing the integration.
+
+According to the post, the setup looks like this:
+
+- Register mappers in tsconfig.json under contentMappers, with a package, optional options and optional extensions.
+- Because mappers are external executables, command-line runs need the tsc flag --runExternalCode.
+- VS Code requires workspace trust and content mapper permissions, and a setting named js/ts.contentMappers.enabled can turn the feature off.
+- Mappers already exist for Astro, CSS Modules, Ember, MDX, Svelte and Vue, though the post notes some are pre-release.
+
+The permission model is worth noticing. Running external code during type checking is a real trust decision, and the team has put it behind explicit opt-ins.
+
+## Language and library additions
+
+The release also adds several smaller features:
+
+- Import attributes can now be declared in ambient modules, for example for css, text and bytes imports. The post says TypeScript does not ship these declarations in its built-in libraries, and libraries should not include them in published packages, so you declare them in your own project.
+- Source phase imports are supported, and WebAssembly sources can be passed straight to WebAssembly.instantiate. This needs an esnext, nodenext or preserve module setting.
+- A stable es2026 target and lib arrive, including methods such as Array.fromAsync and Math.sumPrecise. New esnext library entries include Promise.allKeyed and Iterator.zip.
+- A new flag, --disableDynamicImportExtensionRewriting, turns off the runtime helper for non-literal dynamic imports while keeping static import rewriting.
+
+## Performance
+
+The announcement reports that tsc with the noEmit option ran 1.2 to 2.2 times faster than TypeScript 7.0 in its benchmarks, with memory use falling 27 to 49 percent. The largest gain it cites is on the mui-docs project, from 19.1 seconds to 8.77 seconds. These are the team's own numbers on its chosen projects, so measure your own repository before drawing conclusions.
+
+The compiler API was also reorganized into entry points such as typescript/sync, typescript/async, typescript/fs and typescript/ast. It adds snapshots, virtual file system layers and an emitToString function, and API objects are now disposable. There is an experimental WebAssembly build for browsers, the Playground and WASI runtimes as well.
+
+## What can break
+
+Two behavioral changes stand out in the post:
+
+- Updated DOM types in lib.d.ts may change type-checking results.
+- Stricter checks on distributed conditional types now reject some code. A type parameter in a distributed branch no longer satisfies a constraint that the original parameter satisfied, which the post illustrates with a Show type that fails with a constraint error.
+
+## What to do this week
+
+- Upgrade on a branch with npm install -D typescript and review DOM-related errors first.
+- For distributive conditional type errors, the post suggests removing unnecessary constraints or adding conditional checks.
+- If you use the programmatic API, dispose of API, Program and Snapshot objects with using or by calling dispose.
+- If you adopt a content mapper, treat it like any other build-time dependency that executes code, and review it accordingly.
+- The team says TypeScript 7.2 will focus on build speed and memory efficiency, so expect further changes.
+
+## Sources
+
+- [Announcing TypeScript 7.1, TypeScript team, Microsoft Developer Blogs](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)
+- [TypeScript blog index, Microsoft Developer Blogs](https://devblogs.microsoft.com/typescript/)
