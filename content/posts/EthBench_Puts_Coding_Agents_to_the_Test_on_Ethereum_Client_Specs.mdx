@@ -1,0 +1,60 @@
+---
+title: "EthBench Puts Coding Agents to the Test on Ethereum Client Specs"
+description: "The Ethereum Foundation's new EthBench measures how well AI coding agents implement protocol changes across five clients, using hidden tests to limit contamination."
+date: "2026-12-24"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Printed_Circuit_Board_2.jpg/1280px-Printed_Circuit_Board_2.jpg"
+imageAlt: "Close view of a printed circuit board"
+imageCredit: "Balurbala / CC BY-SA 3.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Printed_Circuit_Board_2.jpg"
+imageQuery: "printed circuit board"
+---
+
+On December 23, 2026, the Ethereum Foundation published EthBench, a benchmark from its EF x AI effort, written up by Giulio Rebuffo. Its stated goal is to measure how well AI systems understand Ethereum, and the first release focuses on one concrete job: implementing new protocol specifications inside real client software. Many teams already use coding agents on protocol code, so a verifiable yardstick is useful.
+
+## What is being measured
+
+According to the Foundation's post, the first release covers:
+
+- 17 widely used models.
+- 5 clients: Geth, Reth and Nethermind on the execution side, Prysm and Lighthouse on the consensus side.
+- 195 custom protocol specifications spanning execution, consensus and cross-layer changes.
+- Three difficulty tiers: 75 Small, 75 Medium and 45 Large tasks.
+
+The post describes this as only one slice of Ethereum engineering, and says future work could extend into formal verification, protocol security, post-quantum cryptography and general Ethereum knowledge. Those areas are not measured yet.
+
+## Avoiding the memorization trap
+
+A common problem with coding benchmarks is that models may have seen the answers in training data. The post says EthBench tries to avoid this in several ways:
+
+- Tasks use custom "BenchFork" upgrades that activate after current baseline forks, so a model cannot simply recall a historical EIP or client pull request.
+- Some specs are synthetic, and others are unshipped roadmap proposals that are not in production clients.
+- Each client starts from a pinned upstream commit with a no-op fork scaffold already applied, so the agent focuses on protocol logic rather than plumbing.
+- Task statements and scaffolds are public, but the 51,612 verification checks are kept private.
+
+Those hidden checks cover state transitions, Hive vectors, Engine API pairing, RPC, differential fuzzing, performance, and adversarial and multi-node tests.
+
+## How scoring works
+
+Per the post, a task counts as solved only if the build succeeds, the client's own tests pass, and every hidden test passes. The headline Index weights Medium tasks by one and Large tasks by two on supported client pairings. Small tasks carry no Index weight but feed a statistical model that estimates model, task and client pairs that were not run, reported with a 90 percent interval.
+
+Leaderboard runs are zero-hint, and all models ran at medium effort. Time and cost are reported as medians because some attempts hit the time limit, with costs computed from public list prices.
+
+We should be clear about what we did not verify: the leaderboard on ethbench.ai did not expose model scores in the text we could read, so we are not reporting rankings. Check the site for current results.
+
+## Caveats worth keeping in mind
+
+- Hidden tests mean outsiders cannot fully verify scores from public materials alone, which the post acknowledges.
+- Missing runs are estimated rather than measured.
+- Synthetic specs test implementation skill, not judgment about whether a proposal is a good idea.
+
+## What builders should take from it
+
+If your team uses agents on client or smart-contract code, the design here is a good template: pin the starting point, hide the verification suite, test against differential and adversarial checks, and report cost and time alongside correctness. A passing unit test is a much weaker signal than passing a fuzzing and multi-node suite.
+
+It also gives model builders a public set of tasks to improve against, which may push tools toward handling consensus-critical code more carefully. Whatever the scores turn out to be, protocol code deserves human review before it ships.
+
+## Sources
+
+- [EthBench: how well does AI understand Ethereum? (Ethereum Foundation Blog)](https://blog.ethereum.org/2026/12/23/ethbench)
+- [EthBench leaderboard and methodology](https://ethbench.ai)
+- [Ethereum Foundation Blog index](https://blog.ethereum.org/)
