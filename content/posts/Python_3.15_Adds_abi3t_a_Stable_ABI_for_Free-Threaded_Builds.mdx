@@ -1,0 +1,63 @@
+---
+title: "Python 3.15 Adds abi3t, a Stable ABI for Free-Threaded Builds"
+description: "PEP 803's new abi3t tag lets one extension wheel serve free-threaded and regular CPython, but it asks C extension authors for real source changes."
+date: "2026-12-28"
+image: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Shipping_container_stacks_-_Port_of_Rotterdam_-_2014_-_4.jpg/1280px-Shipping_container_stacks_-_Port_of_Rotterdam_-_2014_-_4.jpg"
+imageAlt: "Stacks of standardized shipping containers at the Port of Rotterdam"
+imageCredit: "AgainErick / CC BY-SA 4.0, via Wikimedia Commons"
+imageSource: "https://commons.wikimedia.org/wiki/File:Shipping_container_stacks_-_Port_of_Rotterdam_-_2014_-_4.jpg"
+imageQuery: "shipping containers port"
+---
+
+Free-threaded Python has had an awkward packaging problem: extension authors who wanted one wheel per platform, rather than one per Python version, had no stable ABI that worked with it. Python 3.15 addresses that with `abi3t`. Python's core team described it in a December 14 post on the Python Insider blog, and the design lives in PEP 803.
+
+## Why a new ABI was needed
+
+According to the Python Insider post, free-threaded CPython changed how reference counting works, which in turn changed the layout of `PyObject`. That would have broken the existing stable ABI, so the team created a new one that deliberately leaves out the `PyObject` memory layout and a few related items. PEP 803 was accepted on March 30, 2026, and is marked Final for Python 3.15.
+
+The practical result is that the old `abi3` now officially covers only non-free-threaded builds, while `abi3t` covers both kinds.
+
+## How the tags and macros work
+
+The PEP defines the packaging details precisely:
+
+- The wheel tag `abi3t` is for extensions built only for the new ABI.
+- The combined tag `abi3.abi3t` marks wheels compatible with both ABIs. Build tools should pair it with the lowest supported Python tag, for example `cp315-abi3.abi3t`.
+- On Linux and macOS the filename suffix is `.abi3t.so`.
+- You opt in with the `Py_TARGET_ABI3T` macro, set to a version of 3.15 or higher, much as `Py_LIMITED_API` targets `abi3`.
+
+In 3.15 the two ABIs are compatible, so the PEP recommends compiling for both at once and signalling that with the combined tag.
+
+## What extension authors have to change
+
+This is the part to read carefully. The PEP makes `PyObject`, `PyVarObject` and `PyModuleDef` opaque types, so some very common C-extension idioms stop working:
+
+- `PyObject_HEAD` and related macros are no longer available, and you cannot embed `PyObject` inside your own structs.
+- Extension types must use the PEP 697 API, such as `PyObject_GetTypeData()`, to reach their instance memory.
+- Static `PyModuleDef` variables are out. Modules need the PEP 793 `PyModExport` hook, and the `Py_mod_abi` slot is mandatory.
+- `abi3t` cannot target 3.14 or earlier, so source changes are unavoidable.
+
+The Python Insider post says these changes can be significant, especially for libraries that define extension classes. It lists alternatives: keep using the general, non-stable ABI and compile per Python version (it cites MarkupSafe 3.0.4 as an example), or support only non-free-threaded builds, as PySide6 does.
+
+One guardrail is worth noting: in free-threaded builds, loading an extension built for the non-free-threaded `abi3` now raises an exception, and those builds no longer load `.abi3.so` files.
+
+## What it does not promise
+
+The PEP is explicit that `abi3t` makes an extension loadable on a free-threaded build, not thread-safe. Thread-safety APIs are left to the C API working group or a follow-up PEP. If your extension keeps global mutable state, a stable ABI tag will not save you.
+
+The Python Insider post also notes that "stable" does not mean "fixed": Python 3.16 can add new APIs to `abi3t`.
+
+## What builders should take from this
+
+- If you maintain a pure-Python package, nothing changes.
+- If you maintain a C extension, decide now between targeting `abi3t`, building per version, or skipping free-threading. The post suggests tools such as Cython and nanobind could adopt `abi3t` and make it much easier for many projects, so waiting on your binding generator may be reasonable.
+- If you ship wheels, check that your tooling understands the combined `abi3.abi3t` tag. The post mentions cibuildwheel as a general way to build and test wheels across platforms, though it names no `abi3t`-specific tool.
+
+For context, the same blog listed Python 3.16.0 alpha 3 on December 15. That release is a developer preview, not for production, and it adds a proposed None-coalescing operator, `??`, under PEP 824. Python's schedule in PEP 826 puts the final 3.16 release at October 5, 2027.
+
+## Sources
+
+- [Stable ABI for Free-Threaded Builds (Python Insider)](https://blog.python.org/2026/12/abi3t)
+- [PEP 803 – abi3t: Stable ABI for Free-Threaded Builds](https://peps.python.org/pep-0803/)
+- [Python 3.16.0 alpha 3 is now available (Python Insider)](https://blog.python.org/2026/12/python-3160-alpha-3-is-now-available)
+- [Python Insider blog index](https://blog.python.org/)
